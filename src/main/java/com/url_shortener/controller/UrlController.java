@@ -18,7 +18,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.time.Instant;
 
 @RestController
 @Tag(name = "URL Shortener", description = "API for creating and managing short URLs")

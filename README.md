@@ -61,15 +61,35 @@ CREATE INDEX idx_long_url ON url_mapping(long_url);
 - Maven 3.8+
 
 ### Quick Start
+### Option A — Run everything with Docker (recommended)
+This starts **PostgreSQL + the Spring Boot app** together.
 ```bash
-# 1. Start PostgreSQL
-docker-compose up -d
+# Start (builds the image on first run)
+docker-compose up -d --build
 
-# 2. Build the application
+# Stop
+docker-compose down
+
+# The service will be available at http://localhost:8080
+```
+Note: If port 5432 is already in use on your machine, either stop the local Postgres service or change the host port mapping in docker-compose.yml (e.g., "5433:5432").
+
+### Option B — Run PostgreSQL in Docker, run the app locally (useful for development)
+This starts only PostgreSQL in Docker, then you run Spring Boot from your machine.
+```bash
+# Start only the database
+docker-compose up -d postgres
+
+# Build
 ./mvnw clean package
 
-# 3. Run the application
+# Run
 ./mvnw spring-boot:run
+
+# The app will connect using your application.properties defaults (or you can override with env vars):
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/urlshortener
+export SPRING_DATASOURCE_USERNAME=postgres
+export SPRING_DATASOURCE_PASSWORD=postgres
 
 # The service will be available at http://localhost:8080
 ```
@@ -80,7 +100,7 @@ docker-compose up -d
 ./mvnw test
 
 # Run without integration tests
-./mvnw test -Dtest=!*IntegrationTest
+./mvnw test -Dtest="*Test"
 ```
 
 ### Docker Deployment
@@ -184,11 +204,13 @@ spring.application.name=url-shortener
 server.port=${SERVER_PORT:8080}
 server.error.include-message=always
 server.error.include-binding-errors=always
+server.error.include-stacktrace=never
+server.error.include-exception=false
 
 # Database Configuration
 spring.datasource.url=${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/urlshortener}
 spring.datasource.username=${SPRING_DATASOURCE_USERNAME:postgres}
-spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:0000}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD:postgres}
 spring.datasource.driver-class-name=org.postgresql.Driver
 
 # JPA / Hibernate Configuration
